@@ -356,7 +356,10 @@ def make_handler(app):
 
 
 def serve(app, port=8765, open_browser=True):
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
+    except OSError as exc:
+        raise SystemExit(f"Cannot listen on 127.0.0.1:{port}: {exc.strerror}. Try another --port.") from None
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"Echo UI running at {url}  (Ctrl-C to stop)")
     if open_browser:

@@ -4,7 +4,7 @@
 synthetic players used here it did **not** make EchoStar better at reproducing an individual's style, and in the
 cases measured it made it slightly worse at the thing EchoStar is for. Recommendation: keep the current architecture,
 leave `--maia-mix` off, and keep `maia-compare` as an optional diagnostic. Every number below is from **synthetic
-players**; nothing here shows how EchoStar or Maia behaves on a real person (see [Limits](#limits)).
+players**; nothing here shows how EchoStar or Maia behaves on a real person (see [Limits](#6-limits)).
 
 ## 1. The Maia versions
 

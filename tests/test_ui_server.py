@@ -1,5 +1,6 @@
 import http.client
 import json
+import socket
 import threading
 from http.server import ThreadingHTTPServer
 
@@ -179,6 +180,15 @@ def server(tmp_path):
     yield srv.server_address[1], app
     srv.shutdown()
     srv.server_close()
+
+
+def test_serve_reports_a_busy_port(tmp_path):
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        port = busy.getsockname()[1]
+        with pytest.raises(SystemExit, match="Try another --port"):
+            ui_server.serve(make_app(tmp_path), port, open_browser=False)
 
 
 def call(port, method, path, body=None, headers=None, raw=None):

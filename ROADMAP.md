@@ -10,7 +10,7 @@ profile export, and tests that run without Stockfish.
 **Exit test:** `python -m pytest` passes; a full game against Stockfish works.
 
 ## M1. Rust port (done)
-`rust/` reproduces the Python scoring exactly (942 golden moves: features, encoding, move indices, logits, SAN),
+`rust/` reproduces the Python scoring exactly (968 golden moves: features, encoding, move indices, logits, SAN),
 talks to Stockfish over UCI, plays in the terminal, and runs as a UCI engine (`echo-rs uci`).
 **Exit test:** `cargo test` passes, including `tests/parity.rs`.
 

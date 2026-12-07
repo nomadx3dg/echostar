@@ -10,3 +10,7 @@ games/
 rust/target/
 .coverage
 .ruff_cache/
+*.pkl
+.DS_Store
+.idea/
+.vscode/

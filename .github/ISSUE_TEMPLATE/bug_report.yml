@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in EchoStar is broken
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - learn / profile (training)
+        - fetch (game download)
+        - play / terminal
+        - Web UI (ui)
+        - Rust engine (echo-rs) or UCI mode
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce (exact commands)
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, Stockfish version, Rust version if relevant, and the git commit.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or traceback
+      render: text

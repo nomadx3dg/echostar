@@ -1,6 +1,7 @@
 # echostar
 
 [![ci](https://github.com/nomadx3dg/echostar/actions/workflows/ci.yml/badge.svg)](https://github.com/nomadx3dg/echostar/actions/workflows/ci.yml)
+[![license: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
 **Echo is a chess engine that learns how *you* play, then plays your style while staying correct.**
 
@@ -92,6 +93,8 @@ Useful options:
 | `--speed blitz,rapid` | train only on these speeds (bullet, blitz, rapid, classical) |
 | `--min-opp-rating 1500` | train only on games against opponents at least this rated |
 | `--resume style.npz` | keep training an existing model with new games |
+| `--patience N` | stop after N epochs without a better held-out score (default 3; 0 runs all epochs) |
+| `--book-plies N` | opening-book depth in half-moves (default 16) |
 | `--epochs N`, `--lr X` | training length and step size |
 
 Chess variants (Chess960, Crazyhouse, ...) are skipped automatically. Use 60+ games for a meaningful profile, 300+ for a good one.
@@ -102,11 +105,13 @@ Chess variants (Chess960, Crazyhouse, ...) are skipped automatically. Use 60+ ga
 python echo.py play --style style.npz --dial balanced --color white --show
 ```
 
-| Dial | Safety band | Behavior |
-|---|---|---|
-| `faithful` | 120 cp | plays most like you, accepts small inaccuracies |
-| `balanced` | 50 cp | your style with fewer slips |
-| `sharp` | 20 cp | near-perfect play, style as the tiebreaker |
+| Dial | Safety band | Style temperature | Behavior |
+|---|---|---|---|
+| `faithful` | 120 cp | 0.6 | plays most like you, accepts small inaccuracies |
+| `balanced` | 50 cp | 0.3 | your style with fewer slips |
+| `sharp` | 20 cp | 0 | near-perfect play, style as the tiebreaker |
+
+Every option of every command is listed in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 In a game, type moves like `e4`, `Nf3`, `O-O`, `e8=Q` (or `e2e4`). Lowercase piece letters (`nf3`, `bb5`) and `0-0` also work, which helps on phone keyboards. Other commands: `undo`, `hint`, `resign`, `help`, `quit`.
 
@@ -130,7 +135,9 @@ python echo.py ui --style style.npz        # board, opponent card, chat-style co
 python echo.py play --style style.npz --chat   # the same commentary in the terminal
 ```
 
-See [docs/UI.md](docs/UI.md).
+![Echo web UI: board, opponent card, chat-style commentary and scoresheet](assets/screenshots/web-ui.png)
+
+*Real screenshot of `echo.py ui` playing against Stockfish 16, using a profile trained on synthetic games.* See [docs/UI.md](docs/UI.md).
 
 ## Rust engine and UCI mode
 
@@ -164,6 +171,8 @@ review.py               practice-mode move signs (brilliant ... blunder), pure l
 openings.py             opening names and Book positions from data/openings.tsv (CC0)
 sealed.py               seals the hidden opponent's model under its unlock code (stdlib only)
 ui_server.py            local web UI server; the page is ui/ (index.html, styles.css, app.js; see docs/UI.md)
+data/                   openings.tsv (CC0 opening names) and the sealed extra-opponent model
+assets/screenshots/     the README screenshot
 personality.py          behavior dimensions measured against a random legal move (see docs/PERSONALITY.md)
 rust/                   Rust port: model, features, Stockfish client, chooser, terminal play, UCI mode
 tests/                  Python tests (chooser tests use a fake engine, so Stockfish isn't required)
@@ -173,7 +182,11 @@ tools/synth_games.py    synthetic quirky players for tests and benchmarks (not r
 tools/bench_maia.py     benchmark EchoStar with/without Maia on identical held-out positions
 tools/bench_habit.py    does a system reproduce a synthetic player's planted habit?
 tools/validate_dimensions.py  checks the behavior dimensions against synthetic players with planted preferences
-docs/                   ARCHITECTURE.md, FORMAT.md (the .echo model file), PERSONALITY.md, AUDIT.md, MAIA.md (Maia study and licensing)
+tools/bench_fischer.py  cross-validated benchmark on a real player's games (see docs/FISCHER.md)
+tools/seal.py           seals a profile for the hidden opponent
+docs/                   guides and design notes, indexed under "More" below; decisions/ holds short architecture decision records
+AGENTS.md               instructions for AI coding agents (with AGENT_CONTRIBUTION_GUIDE.md)
+.github/                CONTRIBUTING, issue forms, PR template, CI workflow
 ruff.toml               Python lint settings (run by `make lint` and CI)
 ROADMAP.md              milestones, including the Lichess bot plan
 ```
@@ -206,7 +219,7 @@ that did **not** help, so it is off by default. Read [docs/MAIA.md](docs/MAIA.md
 
 ## FAQ
 
-**`No games found for player 'X'`** The name must match the PGN headers. Check with `grep -m1 '^\[White' games.pgn`.
+**`No usable games found for player 'X'`** The name must match the PGN headers. Check with `grep -m1 '^\[White' games.pgn`.
 
 **`Stockfish not found`** Install it, or pass `--stockfish /path/to/stockfish`.
 
@@ -216,11 +229,19 @@ that did **not** help, so it is off by default. Read [docs/MAIA.md](docs/MAIA.md
 
 **Echo is too passive or too sharp.** Change `--dial`, or set `--band` directly (centipawns Echo may give up per move).
 
+More problems and fixes: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
 ## More
 
 - [ROADMAP.md](ROADMAP.md): milestones, including the Lichess bot
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design notes
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design, known limitations; [decisions](docs/decisions/) explain the main choices
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/TESTING.md](docs/TESTING.md), [docs/CONFIGURATION.md](docs/CONFIGURATION.md): working on and configuring the project
 - [docs/FORMAT.md](docs/FORMAT.md): the `.echo` model format
+- [docs/PERSONALITY.md](docs/PERSONALITY.md), [docs/UI.md](docs/UI.md), [docs/MAIA.md](docs/MAIA.md), [docs/AUDIT.md](docs/AUDIT.md): behavior dimensions, web UI, Maia study, technical audit
 - [docs/FISCHER.md](docs/FISCHER.md): first experiment on real games (Bobby Fischer)
+
+## Contributing
+
+See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). AI agents: [AGENTS.md](AGENTS.md). Security reports: [SECURITY.md](SECURITY.md).
 
 License: [GNU GPL v3](LICENSE) (SPDX: GPL-3.0-only). Echo depends on GPL libraries (python-chess, shakmaty) and drives Stockfish, which is GPL too. If you ship Stockfish's binary together with Echo, comply with its license as well. Maia and lc0 are optional and are never bundled; see [docs/MAIA.md](docs/MAIA.md#5-licensing).
